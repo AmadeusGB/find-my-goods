@@ -6,7 +6,7 @@ Start the API and install dependencies as shown in the [quick start](../README.m
 python camera_client/main.py --device 0 --mode photo --location "living room"
 ```
 
-OpenCV chooses a camera backend for the operating system. Device indices depend on your machine. Photo and video modes use a desktop preview. Press **q** in the preview or **Ctrl+C** in the terminal to stop.
+OpenCV chooses a camera backend for the operating system. Device indices depend on your machine. Each run uses one camera connected to this computer; start one process per camera. Network cameras are not supported. Photo and video modes use a desktop preview. Press **q** in the preview or **Ctrl+C** in the terminal to stop.
 
 | Option | Default | Applies to |
 | --- | --- | --- |
@@ -20,4 +20,4 @@ OpenCV chooses a camera backend for the operating system. Device indices depend 
 | `--min_contour_area` | 4000 | Minimum pixel area of a moving region. |
 | `--image_format` | `webp` | Photo format. Also accepts `jpg`, `jpeg` and `png`. |
 
-Photo mode saves frames under `photos/` and uploads them to the local API. It tries a motion capture after three consecutive motion checks. It compares the whole frame and smaller regions with the last saved frame before skipping a capture. Video mode writes an MP4 under `videos/` without uploading it.
+Photo mode saves frames under `photos/` and uploads them to the local API. It tries a motion capture after three consecutive checks that detect motion. It compares the whole frame and smaller regions with the last saved frame before skipping a capture. Video mode writes an MP4 under `videos/` without uploading it.

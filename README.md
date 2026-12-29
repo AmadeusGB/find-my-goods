@@ -2,9 +2,9 @@
 
 [简体中文](README_ZH.md)
 
-Look for your belongings by asking questions about photos from your home camera.
+Can’t remember where you left something? Ask in plain words. A vision model looks through photos from your home cameras and tells you where it saw the thing, and when.
 
-[![Three demo photos show the same red mug in the kitchen, living room and study alongside a model answer.](demo/hero.webp)](demo/run.md)
+[![Someone asks “Where is my red mug?” Four demo photos follow: the mug is in the kitchen at 08:12, the living room at 13:40 and the study at 21:05. It is not visible in the study photo from 21:28. The model’s recorded answer is below.](demo/hero.webp)](demo/run.md)
 
 ## Quick start
 
@@ -17,7 +17,7 @@ docker compose up -d --wait
 python gpt_processing_server/main.py
 ```
 
-Wait for `Application startup complete`. On the first start the server downloads about 1.2 GB of CLIP model files. In a second terminal, with the virtual environment activated, start the camera preview. Try device `0` first and press **q** in the preview to quit.
+Wait for `Application startup complete`. On the first start the server downloads about 1.2 GB of CLIP model files. In a second terminal, with the virtual environment activated, start a camera connected to this computer. Try device `0` first and press **q** in the preview to quit. It runs for 10 minutes by default; pass `--duration` in seconds for longer.
 
 ```sh
 python camera_client/main.py --device 0 --mode photo --location "living room"
@@ -53,11 +53,11 @@ See the [camera options](camera_client/README.md) for timing, motion and recordi
 
 ## Data and limits
 
-Photos are stored on your own machine. When you ask a question, the selected photos, their capture times and room labels, and the question go to your configured vision service.
+Photos are stored on your own machine. When you ask a question, the selected photos, their capture times and room labels, and the question go to your configured vision service. Photos are sent as the original files, so any metadata in photos you upload yourself, such as a GPS position, goes with them.
 
 The application listens on `127.0.0.1:8942` by default and has no login. Keep it off the public internet.
 
-An answer is based on the photos that were captured and retrieved. Small objects can be missed, similar frames can be skipped, and the model can make mistakes. A time mentioned in a question helps the vision model interpret the selected photos. Retrieval itself ranks visual similarity.
+An answer is based on the photos that were captured and retrieved. Small objects can be missed, similar frames can be skipped, and the model can make mistakes. Photos are selected by how well they match the question, not by how recent they are, so with many photos the latest one may not be selected. If you mention a time, the vision model looks for it among the selected photos.
 
 The project supports text questions. Voice input, inventory tracking and automatic alerts or reports are outside its scope.
 

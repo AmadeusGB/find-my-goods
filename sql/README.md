@@ -4,7 +4,7 @@
 
 The Compose service initializes a new PostgreSQL 16 database with [pgvector](https://github.com/pgvector/pgvector) and `init.sql`. The default connection URL is `postgresql://find_my_goods:find_my_goods@127.0.0.1:8941/find_my_goods`, using the public local-development settings in `docker-compose.yml`.
 
-To use a separate PostgreSQL 16 server, make pgvector available and set `DATABASE_URL` to a PostgreSQL connection URL. Apply the schema once with a role that can create the extension and tables. For an upgrade, stop the old application and run the same file as the existing table owner with pgvector installed.
+To use a separate PostgreSQL 16 server, make pgvector available and set `DATABASE_URL` to a PostgreSQL connection URL. Apply the schema once with a role that can create the extension and tables. For an upgrade, stop the old application and run the same file as the existing table owner with pgvector installed. Install `psql`, set `DATABASE_URL` in your shell and run the command from the project root. It does not read `.env`.
 
 ```sh
 psql -X -v ON_ERROR_STOP=1 "$DATABASE_URL" -f sql/init.sql

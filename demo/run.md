@@ -75,7 +75,9 @@ Each row is measured with the same encoders and pgvector query as the app. This 
 
 ## Repeat the demo
 
-After [starting the app](../README.md#quick-start), run this from the project root with an empty photo database to reproduce the six-image search set. The response text can vary across runs and vision models.
+After [starting the app](../README.md#quick-start), open a new Bash or Zsh terminal in the project root, activate the virtual environment and upload the six photos to an empty photo database.
+
+先[启动服务](../README_ZH.md#跑起来)，再在项目根目录另开一个 Bash 或 Zsh 终端，激活虚拟环境，把六张照片传进空的照片库。
 
 ```sh
 for photo in demo/photos/*.jpg; do
@@ -87,10 +89,16 @@ for photo in demo/photos/*.jpg; do
   curl --fail --silent --show-error \
     -F "file=@$photo" -F "location=$room" \
     -F "timestamp=2026-06-29T${hhmm:0:2}:${hhmm:2:2}:00-07:00" \
-    http://127.0.0.1:8942/api/upload || break
+    http://127.0.0.1:8942/api/upload || { echo "Upload failed: $photo"; break; }
   printf '\n'
 done
+```
 
+When all six uploads have succeeded, ask the questions. The wording of the answers can vary across runs and vision models.
+
+六张都传成功后再提问。每次跑、换个模型，回答的用词都可能不同。
+
+```sh
 python gpt_client/main.py "我的红杯子在哪里？" --count 5
 python gpt_client/main.py "下午一点多，红杯子在哪儿？" --count 5
 python gpt_client/main.py "Where is my red mug?" --count 5

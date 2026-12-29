@@ -1,5 +1,7 @@
 # find-my-goods demo run / 实跑记录
 
+2026 年 12 月 29 日真跑了一遍：六张 AI 生成的照片，拍照时间是编的，问了四句。下面是模型回答的原话，一字没改，还有每次挑了哪几张照片。
+
 The run took place on **2026-12-29 UTC**. The six photos are AI-generated. Capture times are fictional metadata for 2026-06-29 at UTC−07:00.
 
 The actual run used PostgreSQL 16.2 with pgvector 0.6.2 and the project CLI. A localhost OpenAI-compatible bridge sent the attached photos to `codex exec` and streamed the model's answer back to the CLI.
@@ -23,9 +25,7 @@ The image and text encoders produced 512-dimensional vectors in the same space. 
 - With `--count 5`, the similarity order was **K1 → L1 → K2 → S1 → S2**.
 - The bridge received the attachments in capture order **K1 → K2 → L1 → S1 → S2**.
 
-```text
-红杯子最后一次出现在 6 月 29 日晚上 9:05 的照片里，在书房书桌上，笔记本电脑右侧。晚上 9:28 的照片里已经看不到杯子，无法从这些照片确定它现在在哪。
-```
+> 红杯子最后一次出现在 6 月 29 日晚上 9:05 的照片里，在书房书桌上，笔记本电脑右侧。晚上 9:28 的照片里已经看不到杯子，无法从这些照片确定它现在在哪。
 
 ### 2. 下午一点多，红杯子在哪儿？
 
@@ -33,9 +33,7 @@ The image and text encoders produced 512-dimensional vectors in the same space. 
 - With `--count 5`, the similarity order was **K1 → L1 → K2 → S1 → S2**.
 - The bridge received the attachments in capture order **K1 → K2 → L1 → S1 → S2**.
 
-```text
-下午 1:40，红杯子在客厅沙发前的木茶几上，就在书的右边。
-```
+> 下午 1:40，红杯子在客厅沙发前的木茶几上，就在书的右边。
 
 ### 3. Where is my red mug?
 
@@ -43,9 +41,7 @@ The image and text encoders produced 512-dimensional vectors in the same space. 
 - With `--count 5`, the similarity order was **K1 → K2 → L1 → S1 → S2**.
 - The bridge received the attachments in capture order **K1 → K2 → L1 → S1 → S2**.
 
-```text
-Your red mug was last seen at 9:05 PM on the study desk, just right of the laptop. It’s no longer visible in the 9:28 PM photo, so I can’t tell where it is now.
-```
+> Your red mug was last seen at 9:05 PM on the study desk, just right of the laptop. It’s no longer visible in the 9:28 PM photo, so I can’t tell where it is now.
 
 ### 4. 我的蓝色雨伞在哪里？
 
@@ -53,9 +49,7 @@ Your red mug was last seen at 9:05 PM on the study desk, just right of the lapto
 - With `--count 3`, the similarity order was **S1 → S2 → L1**.
 - The bridge received the attachments in capture order **L1 → S1 → S2**.
 
-```text
-三张照片里都没看到蓝色雨伞，无法从这些照片确定它在哪里。
-```
+> 三张照片里都没看到蓝色雨伞，无法从这些照片确定它在哪里。
 
 ## Retrieval ranks / 中英文选图排名
 

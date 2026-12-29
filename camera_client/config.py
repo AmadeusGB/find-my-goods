@@ -6,7 +6,7 @@ def parse_args():
     
     # Use a dictionary to define arguments for more efficient setup
     args_config = {
-        'device': {'type': int, 'required': True, 'help': 'Device index for the camera (e.g., 0 for iPhone, 1 for computer).'},
+        'device': {'type': int, 'required': True, 'help': 'Camera device index (usually start with 0).'},
         'mode': {'type': str, 'required': True, 'choices': ['photo', 'video'], 'help': 'Mode of operation: photo or video.'},
         'interval': {'type': int, 'default': 60, 'help': 'Interval between captures in seconds (only for photo mode).'},
         'duration': {'type': int, 'default': 600, 'help': 'Total duration of capturing/recording in seconds.'},
@@ -14,7 +14,7 @@ def parse_args():
         'min_contour_area': {'type': int, 'default': 4000, 'help': 'Minimum contour area for motion detection (only for photo mode).'},
         'detection_interval': {'type': int, 'default': 1, 'help': 'Interval between motion detection checks in seconds (only for photo mode).'},
         'location': {'type': str, 'default': 'unknown', 'help': 'Location where the images or video are captured (e.g., bedroom, living_room).'},
-        'image_format': {'type': str, 'default': 'webp', 'help': 'Format to save images (e.g., jpg, webp).'}
+        'image_format': {'choices': ['jpg', 'jpeg', 'png', 'webp'], 'default': 'webp', 'help': 'Format for photos.'}
     }
     
     # Add arguments efficiently

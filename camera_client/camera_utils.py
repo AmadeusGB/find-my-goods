@@ -23,7 +23,7 @@ def configure_camera(cap):
 def init_camera(device_index):
     """Initialize and configure the camera."""
     try:
-        cap = cv2.VideoCapture(device_index, cv2.CAP_AVFOUNDATION)
+        cap = cv2.VideoCapture(device_index)
         if not cap.isOpened():
             raise IOError(f"Could not open camera with index {device_index}")
         

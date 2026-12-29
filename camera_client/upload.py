@@ -6,7 +6,7 @@ from requests.exceptions import RequestException
 # 设置日志记录
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
-def upload_image(image_path, location, timestamp, server_url='http://127.0.0.1:8000/api/upload'):
+def upload_image(image_path, location, timestamp, server_url='http://127.0.0.1:8942/api/upload'):
     try:
         if not os.path.exists(image_path):
             raise FileNotFoundError(f"Image file not found: {image_path}")
@@ -15,7 +15,7 @@ def upload_image(image_path, location, timestamp, server_url='http://127.0.0.1:8
             files = {'file': (os.path.basename(image_path), img_file)}
             data = {'location': location, 'timestamp': timestamp}
             
-            response = requests.post(server_url, files=files, data=data, timeout=30)
+            response = requests.post(server_url, files=files, data=data, timeout=(5, 300))
             
             if response.status_code == 200:
                 logging.info(f"Image {image_path} uploaded successfully.")

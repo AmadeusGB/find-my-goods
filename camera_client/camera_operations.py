@@ -2,6 +2,7 @@ import time
 import cv2
 import os
 from datetime import datetime
+from uuid import uuid4
 from camera_utils import init_camera, release_camera
 from image_processing import detect_motion, is_similar
 from upload import upload_image
@@ -14,11 +15,9 @@ def capture_images(device_index, interval, duration, save_dir, threshold, min_co
         print(f"Error: Could not open camera with index {device_index}.")
         return
 
-    device_name = 'computer' if device_index == 1 else 'iphone'
-    start_time = time.time()
+    start_time = time.monotonic()
     last_capture_time = 0
     last_detection_time = 0
-    image_count = 0
     bg_subtractor = cv2.createBackgroundSubtractorMOG2(history=500, varThreshold=100, detectShadows=True)
     prev_saved_image = None
 
@@ -26,37 +25,37 @@ def capture_images(device_index, interval, duration, save_dir, threshold, min_co
         motion_frames = 0
         required_motion_frames = 3
 
-        while time.time() - start_time < duration:
+        while time.monotonic() - start_time < duration:
             ret, frame = cap.read()
             if not ret:
                 print(f"Error: Could not read frame from camera with index {device_index}.")
                 break
 
-            current_time = time.time()
-            gray_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-            gray_frame = cv2.GaussianBlur(gray_frame, (21, 21), 0)
+            captured_at = datetime.now().astimezone().isoformat()
+            current_time = time.monotonic()
+            capture_type = None
 
             if current_time - last_detection_time >= detection_interval:
+                gray_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+                gray_frame = cv2.GaussianBlur(gray_frame, (21, 21), 0)
                 motion_detected = detect_motion(gray_frame, bg_subtractor, threshold=threshold, min_contour_area=min_contour_area)
                 last_detection_time = current_time
 
                 if motion_detected:
                     motion_frames += 1
                     if motion_frames >= required_motion_frames:
-                        if prev_saved_image is None or not is_similar(prev_saved_image, frame):
-                            save_and_upload_image(frame, save_dir, location, device_name, "motion", image_count, image_format)
-                            prev_saved_image = frame.copy()
-                            image_count += 1
+                        capture_type = "motion"
                         motion_frames = 0
                 else:
                     motion_frames = 0
 
             if current_time - last_capture_time >= interval:
-                if prev_saved_image is None or not is_similar(prev_saved_image, frame):
-                    save_and_upload_image(frame, save_dir, location, device_name, "interval", image_count, image_format)
-                    prev_saved_image = frame.copy()
-                    image_count += 1
+                capture_type = capture_type or "interval"
                 last_capture_time = current_time
+
+            if capture_type and (prev_saved_image is None or not is_similar(prev_saved_image, frame)):
+                save_and_upload_image(frame, save_dir, location, capture_type, image_format, captured_at)
+                prev_saved_image = frame.copy()
 
             cv2.imshow(f'Camera {device_index}', frame)
 
@@ -67,13 +66,12 @@ def capture_images(device_index, interval, duration, save_dir, threshold, min_co
         print("Capture interrupted by user.")
     finally:
         release_camera(cap)
-        cv2.destroyAllWindows()
 
-def save_and_upload_image(frame, save_dir, location, device_name, capture_type, image_count, image_format):
-    timestamp = datetime.now().isoformat()
-    image_path = os.path.join(save_dir, f'{location}_{device_name}_{capture_type}_photo_{image_count}.{image_format}')
-    cv2.imwrite(image_path, frame)
-    upload_image(image_path, location, timestamp)
+def save_and_upload_image(frame, save_dir, location, capture_type, image_format, captured_at):
+    image_path = os.path.join(save_dir, f"{capture_type}-{uuid4().hex}.{image_format}")
+    if not cv2.imwrite(image_path, frame):
+        raise OSError(f"Could not write photo to {image_path}")
+    upload_image(image_path, location, captured_at)
 
 def record_video(device_index, duration, save_dir, location):
     os.makedirs(save_dir, exist_ok=True)

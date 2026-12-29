@@ -1,67 +1,15 @@
-# 数据库管理 SQL 脚本
+# 数据库配置和升级
 
-本目录包含用于初始化和维护"Find My Goods"项目数据库的 SQL 脚本。
+[English](README.md)
 
-## 文件说明
+Compose 会用 [pgvector](https://github.com/pgvector/pgvector) 和 `init.sql` 初始化新的 PostgreSQL 16 数据库。连接地址默认为 `postgresql://find_my_goods:find_my_goods@127.0.0.1:8941/find_my_goods`，对应 `docker-compose.yml` 里公开的本机开发配置。
 
-1. `init.sql`: 初始化数据库架构，包括表、索引和函数。
-2. `check_index_performance.sql`: 检查 IVFFlat 索引的性能。
-3. `rebuild_ivfflat_index.sql`: 重建 IVFFlat 索引以优化性能。
+也可以用单独的 PostgreSQL 16 实例。让实例能安装 pgvector，并把 PostgreSQL 连接地址设为 `DATABASE_URL`。新库使用能建扩展和表的角色运行脚本。升级时，先停旧应用，用原来的表所有者对已装 pgvector 的库运行同一脚本。
 
-## 使用方法
-
-### 初始化数据库
-
-要初始化数据库，请运行：
-
-```bash
-psql -h localhost -d 你的数据库名 -U 你的用户名 -f sql/init.sql
+```sh
+psql -X -v ON_ERROR_STOP=1 "$DATABASE_URL" -f sql/init.sql
 ```
 
-请将 `你的数据库名` 和 `你的用户名` 替换为实际的数据库名和用户名。
+脚本可以重复执行。新库用一张表。2024 年旧库会保留已有数据，并增加一个接收其他日期的分区。查询改为按向量距离精确排序，脚本会移除旧的近似索引。旧版入库时覆盖掉的拍照时间无法从数据库恢复。旧库里仍待处理的照片可用原图和原拍照时间重新上传。
 
-### 检查索引性能
-
-要检查 IVFFlat 索引的性能，请运行：
-
-```bash
-psql -h localhost -d 你的数据库名 -U 你的用户名 -f sql/check_index_performance.sql
-```
-
-建议定期运行此脚本，特别是在数据量显著增长后，以监控索引性能。
-
-### 重建 IVFFlat 索引
-
-如果索引性能下降或在数据量显著增长后，重建索引：
-
-```bash
-psql -h localhost -d 你的数据库名 -U 你的用户名 -f sql/rebuild_ivfflat_index.sql
-```
-
-## 使用指南
-
-1. **初始设置**：在设置新数据库时，始终先运行 `init.sql`。
-
-2. **定期维护**：
-   - 定期运行 `check_index_performance.sql`，特别是在添加大量新数据之后。
-   - 监控此脚本报告的查询执行时间和索引大小。
-
-3. **索引优化**：
-   - 如果您注意到查询性能显著下降，或者数据量大幅增加（例如增长了10倍），请考虑重建索引。
-   - 使用 `rebuild_ivfflat_index.sql` 重建索引。您可能需要根据数据大小和分布调整脚本中的 `lists` 参数。
-
-4. **数据量考虑**：
-   - IVFFlat 索引在较大的数据集上表现更好。对于小数据集，初始的"低召回率"警告是正常的。
-   - 随着数据量的增长，索引性能应自然改善。
-
-5. **性能调优**：
-   - 如果即使在重建索引后仍然遇到性能问题，请考虑咨询数据库性能专家。
-   - 您可能需要调整其他数据库参数或进一步优化查询。
-
-6. **备份**：在运行任何维护脚本之前，特别是在重建索引之前，务必备份您的数据库。
-
-## 注意事项
-
-这些脚本是为安装了 pgvector 扩展的 PostgreSQL 数据库设计的。在运行脚本之前，请确保您的数据库设置符合这些要求。
-
-如遇任何问题或需要进一步定制，请咨询项目的技术负责人或数据库管理员。
+数据库保存照片的路径、拍摄信息和向量。运行时请保留原工作目录和本地照片；备份时请同时备份数据库和照片目录。

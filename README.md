@@ -61,6 +61,8 @@ An answer is based on the photos that were captured and retrieved. Small objects
 
 The project supports text questions. Voice input, inventory tracking and automatic alerts or reports are outside its scope.
 
+[Bin Guo’s project notes](https://guobin.wanliline.com/en/projects/find-my-goods/) explain the difference between a last sighting and a confirmed current location.
+
 ## Tests and license
 
 With the Compose database running, install the test dependencies and run:

@@ -61,6 +61,8 @@ python gpt_client/main.py "我的红杯子在哪里？" --count 3
 
 目前用文字提问。语音、库存统计、自动提醒和周报都还没做。
 
+[郭斌的项目记录](https://guobin.wanliline.com/projects/find-my-goods/)解释了为什么只能回答“上次在哪里见过”，以及怎样核对照片和时间。
+
 ## 测试和协议
 
 Compose 数据库启动后，安装测试依赖并运行：
